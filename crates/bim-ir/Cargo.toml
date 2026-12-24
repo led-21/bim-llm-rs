@@ -1,0 +1,15 @@
+[package]
+name = "bim-ir"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+description = "BIM-IR v1 representation, .bim compiler, canonical deduplicator, validator, and synthetic floor generator"
+
+[dependencies]
+anyhow.workspace = true
+rand.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+uuid.workspace = true

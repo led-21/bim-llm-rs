@@ -1,0 +1,17 @@
+[package]
+name = "bim-model"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+description = "Decoder-only Mini Transformer (RoPE, RMSNorm, SwiGLU) built in Rust + Candle (CPU/CUDA)"
+
+[features]
+default = []
+cuda = ["candle-core/cuda", "candle-nn/cuda"]
+
+[dependencies]
+anyhow.workspace = true
+bim-tokenizer = { path = "../bim-tokenizer" }
+candle-core.workspace = true
+candle-nn.workspace = true
+serde.workspace = true

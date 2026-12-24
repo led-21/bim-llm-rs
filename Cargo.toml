@@ -1,0 +1,27 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/bim-ir",
+    "crates/bim-tokenizer",
+    "crates/bim-model",
+    "crates/bim-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+authors = ["Adriano Lopes Godoy"]
+license-file = "LICENSE"
+description = "Domain-specific Mini LLM in Rust + CUDA for generating DotNetBIM .bim models"
+
+[workspace.dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+rand = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+thiserror = "2"
+uuid = { version = "1", features = ["v4"] }
+candle-core = "0.11"
+candle-nn = "0.11"

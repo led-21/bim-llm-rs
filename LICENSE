@@ -1,0 +1,29 @@
+Copyright (c) 2026 Adriano Lopes Godoy. All Rights Reserved.
+
+SOURCE-AVAILABLE PORTFOLIO & EVALUATION LICENSE
+
+This repository is published publicly by Adriano Lopes Godoy solely as an
+authorial technical portfolio, R&D showcase, and demonstration of AI-native
+model generation for DotNetBIM.
+
+PERMITTED USES
+You are granted a limited, non-exclusive, revocable right to:
+1. Read and inspect the source code and documentation;
+2. Clone and execute the code locally for personal study, technical evaluation,
+   or recruitment/portfolio review.
+
+PROHIBITED USES
+Without prior written permission from the copyright holder, you may NOT:
+1. Copy, redistribute, publish, or sublicense this software or any portion of it;
+2. Use this software, its trained weights, or derived works for any commercial
+   or production purpose;
+3. Incorporate this software into another product, service, or open-source project.
+
+NO EXTERNAL CONTRIBUTIONS
+This is an authorial project and is not open to external pull requests or
+collaborative contributions.
+
+DISCLAIMER
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT.
