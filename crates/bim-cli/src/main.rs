@@ -19,7 +19,7 @@ use bim_ir::dsl::{format_ir, parse_ir};
 use bim_ir::synth::generate_synthetic_floor;
 use bim_ir::validator::validate;
 use bim_ir::{FloorSpec, Tick};
-use bim_model::generate::{generate_floor, load_checkpoint, GenerateConfig};
+use bim_model::generate::{generate_best_of_n, load_checkpoint, GenerateConfig};
 use bim_model::train::{train_model, TrainConfig, TrainingSample};
 use bim_model::{best_device, ModelConfig};
 use bim_tokenizer::codec::encode_floor;
@@ -142,6 +142,9 @@ enum Commands {
         /// Sampling temperature (0.0 for greedy).
         #[arg(long, default_value_t = 0.2)]
         temperature: f32,
+        /// Number of verifier-ranked candidates per spec (1 = Pass@1, 8 = Best-of-8).
+        #[arg(long, default_value_t = 1)]
+        best_of: usize,
         /// Disable GrammarMask constrained decoding (for ablation benchmarks).
         #[arg(long, default_value_t = false)]
         unconstrained: bool,
@@ -181,6 +184,9 @@ enum Commands {
         /// Top-k sampling truncation.
         #[arg(long, default_value_t = 32)]
         top_k: usize,
+        /// Number of verifier-ranked candidates (Best-of-N).
+        #[arg(long, default_value_t = 8)]
+        best_of: usize,
         /// Deterministic RNG seed.
         #[arg(long, default_value_t = 42)]
         seed: u64,
@@ -241,9 +247,10 @@ fn main() -> Result<()> {
             data,
             limit,
             temperature,
+            best_of,
             unconstrained,
             seed,
-        } => cmd_eval(&checkpoint, &data, limit, temperature, !unconstrained, seed),
+        } => cmd_eval(&checkpoint, &data, limit, temperature, best_of, !unconstrained, seed),
         Commands::Generate {
             checkpoint,
             width,
@@ -255,6 +262,7 @@ fn main() -> Result<()> {
             cols,
             temperature,
             top_k,
+            best_of,
             seed,
             unconstrained,
             out,
@@ -279,6 +287,7 @@ fn main() -> Result<()> {
                     seed,
                     constrained: !unconstrained,
                 },
+                best_of,
                 &out,
                 out_ir.as_deref(),
             )
@@ -370,6 +379,7 @@ fn cmd_eval(
     data: &Path,
     limit: usize,
     temperature: f32,
+    best_of: usize,
     constrained: bool,
     seed: u64,
 ) -> Result<()> {
@@ -404,25 +414,24 @@ fn cmd_eval(
             temperature,
             top_k: 32,
             max_new_tokens: 768,
-            seed: seed + idx as u64,
+            seed: seed + (idx as u64) * 100,
             constrained,
         };
 
-        if let Ok(out) = generate_floor(&model, &gt_floor.spec, &gen_cfg, &device) {
-            sum_ms += out.elapsed_ms;
-            if compile_to_bim_json(&out.floor, "Eval Floor").is_ok() {
+        if let Ok(res) = generate_best_of_n(&model, &gt_floor.spec, &gen_cfg, best_of, &device) {
+            sum_ms += res.total_elapsed_ms;
+            if compile_to_bim_json(&res.best.floor, "Eval Floor").is_ok() {
                 compiled += 1;
             }
-            let report = validate(&out.floor);
-            if report.is_valid {
+            if res.report.is_valid {
                 valid += 1;
             }
-            if report.metrics.exterior_closed {
+            if res.report.metrics.exterior_closed {
                 closed += 1;
             }
-            sum_op_rate += report.metrics.opening_validity_rate;
-            sum_w_err += report.metrics.width_error_m;
-            sum_d_err += report.metrics.depth_error_m;
+            sum_op_rate += res.report.metrics.opening_validity_rate;
+            sum_w_err += res.report.metrics.width_error_m;
+            sum_d_err += res.report.metrics.depth_error_m;
         }
     }
 
@@ -433,7 +442,7 @@ fn cmd_eval(
 
     let n = total as f64;
     println!(
-        "[eval] samples={total} constrained={constrained} temp={temperature:.2} | compile={:.1}% valid={:.1}% closed_ext={:.1}% op_valid={:.1}% | width_MAE={:.2}m depth_MAE={:.2}m | avg_latency={:.0}ms",
+        "[eval] samples={total} best_of={best_of} constrained={constrained} temp={temperature:.2} | compile={:.1}% valid={:.1}% closed_ext={:.1}% op_valid={:.1}% | width_MAE={:.2}m depth_MAE={:.2}m | avg_latency={:.0}ms",
         100.0 * compiled as f64 / n,
         100.0 * valid as f64 / n,
         100.0 * closed as f64 / n,
@@ -449,24 +458,30 @@ fn cmd_generate(
     checkpoint: &Path,
     spec: &FloorSpec,
     cfg: GenerateConfig,
+    best_of: usize,
     out_bim: &Path,
     out_ir: Option<&Path>,
 ) -> Result<()> {
     let device = best_device()?;
     let (_model_cfg, _vm, model) = load_checkpoint(checkpoint, &device)?;
 
-    let generated = generate_floor(&model, spec, &cfg, &device)?;
-    let report = validate(&generated.floor);
+    let res = generate_best_of_n(&model, spec, &cfg, best_of, &device)?;
+    let report = &res.report;
 
     println!(
-        "[generate] Generated {} tokens in {:.1} ms on {device:?}",
-        generated.tokens.len(),
-        generated.elapsed_ms
+        "[generate] Best of {} ({} closed) -> {} tokens in {:.1} ms on {device:?} | score={:.1}",
+        res.candidates_tried,
+        res.closed_candidates,
+        res.best.tokens.len(),
+        res.total_elapsed_ms,
+        res.score
     );
     println!(
-        "[generate] Valid={} | closed_ext={} | walls={} openings={} slabs={} cols={} | width_err={:.2}m depth_err={:.2}m",
+        "[generate] Valid={} | closed_ext={} | overlap_walls={} dup_cols={} | walls={} openings={} slabs={} cols={} | width_err={:.2}m depth_err={:.2}m",
         report.is_valid,
         report.metrics.exterior_closed,
+        report.metrics.overlapping_walls,
+        report.metrics.duplicate_columns,
         report.metrics.wall_count,
         report.metrics.opening_count,
         report.metrics.slab_count,
@@ -482,14 +497,14 @@ fn cmd_generate(
         if let Some(parent) = ir_path.parent() {
             fs::create_dir_all(parent)?;
         }
-        fs::write(ir_path, format_ir(&generated.floor))?;
+        fs::write(ir_path, format_ir(&res.best.floor))?;
         println!("[generate] Saved BIM-IR -> {}", ir_path.display());
     }
 
     if let Some(parent) = out_bim.parent() {
         fs::create_dir_all(parent)?;
     }
-    let bim_json = compile_to_bim_json(&generated.floor, "bim-llm-rs AI Generated Floor")?;
+    let bim_json = compile_to_bim_json(&res.best.floor, "bim-llm-rs AI Generated Floor")?;
     fs::write(out_bim, bim_json)?;
     println!("[generate] Saved DotNetBIM .bim -> {}", out_bim.display());
     Ok(())

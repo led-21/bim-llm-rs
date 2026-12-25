@@ -5,6 +5,7 @@ use std::path::Path;
 use std::time::Instant;
 
 use anyhow::{Context, Result};
+use bim_ir::validator::{validate, ValidationReport};
 use bim_ir::{FloorIr, FloorSpec};
 use bim_tokenizer::codec::{decode_floor, encode_spec_prompt};
 use bim_tokenizer::grammar::GrammarMask;
@@ -122,6 +123,65 @@ pub fn generate_floor(
         floor,
         tokens,
         elapsed_ms: start.elapsed().as_secs_f64() * 1000.0,
+    })
+}
+
+/// Result of verifier-guided Best-of-N generation.
+#[derive(Debug, Clone)]
+pub struct BestOfOutput {
+    pub best: GeneratedOutput,
+    pub report: ValidationReport,
+    pub score: f64,
+    pub candidates_tried: usize,
+    pub closed_candidates: usize,
+    pub total_elapsed_ms: f64,
+}
+
+/// Runs `n` candidate generations (candidate 0 uses `cfg.temperature`; subsequent candidates
+/// use `max(cfg.temperature, 0.35)` for diversity) and selects the highest-scoring floor
+/// according to [`ValidationReport::quality_score`].
+pub fn generate_best_of_n(
+    model: &BimTransformer,
+    spec: &FloorSpec,
+    cfg: &GenerateConfig,
+    n: usize,
+    device: &Device,
+) -> Result<BestOfOutput> {
+    let n = n.max(1);
+    let start = Instant::now();
+    let mut best_pair: Option<(GeneratedOutput, ValidationReport, f64)> = None;
+    let mut closed_candidates = 0usize;
+
+    for i in 0..n {
+        let mut c = cfg.clone();
+        c.seed = cfg.seed.wrapping_add(i as u64);
+        if i > 0 && c.temperature < 0.25 {
+            c.temperature = 0.35;
+        }
+        let Ok(out) = generate_floor(model, spec, &c, device) else {
+            continue;
+        };
+        let report = validate(&out.floor);
+        if report.metrics.exterior_closed {
+            closed_candidates += 1;
+        }
+        let score = report.quality_score();
+        let better = best_pair
+            .as_ref()
+            .is_none_or(|(_, _, best_score)| score > *best_score);
+        if better {
+            best_pair = Some((out, report, score));
+        }
+    }
+
+    let (best, report, score) = best_pair.context("all Best-of-N candidates failed to decode")?;
+    Ok(BestOfOutput {
+        best,
+        report,
+        score,
+        candidates_tried: n,
+        closed_candidates,
+        total_elapsed_ms: start.elapsed().as_secs_f64() * 1000.0,
     })
 }
 

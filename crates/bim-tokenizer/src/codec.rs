@@ -1,9 +1,10 @@
-//! Lossless binary token encoder and decoder for `FloorIr ↔ Vec<u32>`.
+//! Lossless binary token encoder and decoder for `FloorIr ↔ Vec<u32>` with disjoint X/Y/DIM tokens.
 
 use bim_ir::{Column, FloorIr, FloorSpec, Opening, OpeningKind, Slab, Tick, Wall, WallRole};
 
 use crate::{
-    decode_token, id_count, id_special, id_tick, token_name, SpecialToken, Token, TokenizerError,
+    decode_token, id_count, id_dim, id_special, id_x, id_y, token_name, SpecialToken, Token,
+    TokenizerError,
 };
 
 /// Encoded token sequence together with the index where `<BIM>` generation begins.
@@ -17,18 +18,16 @@ pub struct EncodedFloor {
 }
 
 /// Encodes only the conditioning prompt (`[BOS, <SPEC>, ..., </SPEC>, <BIM>]`).
-///
-/// Used as the initial prefix during autoregressive inference.
 pub fn encode_spec_prompt(spec: &FloorSpec) -> Vec<u32> {
     vec![
         id_special(SpecialToken::Bos),
         id_special(SpecialToken::SpecStart),
         id_special(SpecialToken::Width),
-        id_tick(spec.width),
+        id_x(spec.width),
         id_special(SpecialToken::Depth),
-        id_tick(spec.depth),
+        id_y(spec.depth),
         id_special(SpecialToken::Height),
-        id_tick(spec.height),
+        id_dim(spec.height),
         id_special(SpecialToken::Rooms),
         id_count(spec.rooms),
         id_special(SpecialToken::Doors),
@@ -42,13 +41,13 @@ pub fn encode_spec_prompt(spec: &FloorSpec) -> Vec<u32> {
     ]
 }
 
-/// Encodes a complete [`FloorIr`] into token IDs plus its `prompt_len` boundary.
+/// Encodes a complete [`FloorIr`] into disjoint token IDs plus its `prompt_len` boundary.
 pub fn encode_floor(floor: &FloorIr) -> EncodedFloor {
     let mut tokens = encode_spec_prompt(&floor.spec);
     let prompt_len = tokens.len();
 
     tokens.push(id_special(SpecialToken::Lvl));
-    tokens.push(id_tick(floor.level_height));
+    tokens.push(id_dim(floor.level_height));
 
     for slab in &floor.slabs {
         match slab {
@@ -60,18 +59,18 @@ pub fn encode_floor(floor: &FloorIr) -> EncodedFloor {
                 thickness,
             } => {
                 tokens.push(id_special(SpecialToken::SlabRect));
-                tokens.push(id_tick(*x1));
-                tokens.push(id_tick(*y1));
-                tokens.push(id_tick(*x2));
-                tokens.push(id_tick(*y2));
-                tokens.push(id_tick(*thickness));
+                tokens.push(id_x(*x1));
+                tokens.push(id_y(*y1));
+                tokens.push(id_x(*x2));
+                tokens.push(id_y(*y2));
+                tokens.push(id_dim(*thickness));
             }
             Slab::Poly { thickness, points } => {
                 tokens.push(id_special(SpecialToken::SlabPoly));
-                tokens.push(id_tick(*thickness));
+                tokens.push(id_dim(*thickness));
                 for &(x, y) in points {
-                    tokens.push(id_tick(x));
-                    tokens.push(id_tick(y));
+                    tokens.push(id_x(x));
+                    tokens.push(id_y(y));
                 }
                 tokens.push(id_special(SpecialToken::PolyEnd));
             }
@@ -85,11 +84,11 @@ pub fn encode_floor(floor: &FloorIr) -> EncodedFloor {
             WallRole::Int => SpecialToken::Int,
             WallRole::Str => SpecialToken::Str,
         }));
-        tokens.push(id_tick(wall.x1));
-        tokens.push(id_tick(wall.y1));
-        tokens.push(id_tick(wall.x2));
-        tokens.push(id_tick(wall.y2));
-        tokens.push(id_tick(wall.thickness));
+        tokens.push(id_x(wall.x1));
+        tokens.push(id_y(wall.y1));
+        tokens.push(id_x(wall.x2));
+        tokens.push(id_y(wall.y2));
+        tokens.push(id_dim(wall.thickness));
 
         for op in &wall.openings {
             tokens.push(id_special(SpecialToken::Opening));
@@ -97,19 +96,19 @@ pub fn encode_floor(floor: &FloorIr) -> EncodedFloor {
                 OpeningKind::Door => SpecialToken::Door,
                 OpeningKind::Win => SpecialToken::Win,
             }));
-            tokens.push(id_tick(op.dist));
-            tokens.push(id_tick(op.width));
-            tokens.push(id_tick(op.height));
-            tokens.push(id_tick(op.sill));
+            tokens.push(id_dim(op.dist));
+            tokens.push(id_dim(op.width));
+            tokens.push(id_dim(op.height));
+            tokens.push(id_dim(op.sill));
         }
     }
 
     for col in &floor.columns {
         tokens.push(id_special(SpecialToken::Column));
-        tokens.push(id_tick(col.x));
-        tokens.push(id_tick(col.y));
-        tokens.push(id_tick(col.width));
-        tokens.push(id_tick(col.depth));
+        tokens.push(id_x(col.x));
+        tokens.push(id_y(col.y));
+        tokens.push(id_dim(col.width));
+        tokens.push(id_dim(col.depth));
     }
 
     tokens.push(id_special(SpecialToken::BimEnd));
@@ -118,11 +117,10 @@ pub fn encode_floor(floor: &FloorIr) -> EncodedFloor {
     EncodedFloor { tokens, prompt_len }
 }
 
-/// Decodes a token sequence back into a structured [`FloorIr`].
+/// Decodes a disjoint token sequence back into a structured [`FloorIr`].
 pub fn decode_floor(tokens: &[u32]) -> Result<FloorIr, TokenizerError> {
     let mut cur = Cursor::new(tokens);
 
-    // Optional leading BOS
     if cur.peek() == Some(id_special(SpecialToken::Bos)) {
         cur.next_raw();
     }
@@ -130,11 +128,11 @@ pub fn decode_floor(tokens: &[u32]) -> Result<FloorIr, TokenizerError> {
     // Parse <SPEC>
     cur.expect_special(SpecialToken::SpecStart)?;
     cur.expect_special(SpecialToken::Width)?;
-    let width = cur.expect_tick()?;
+    let width = cur.expect_x()?;
     cur.expect_special(SpecialToken::Depth)?;
-    let depth = cur.expect_tick()?;
+    let depth = cur.expect_y()?;
     cur.expect_special(SpecialToken::Height)?;
-    let height = cur.expect_tick()?;
+    let height = cur.expect_dim()?;
     cur.expect_special(SpecialToken::Rooms)?;
     let rooms = cur.expect_count()?;
     cur.expect_special(SpecialToken::Doors)?;
@@ -148,7 +146,7 @@ pub fn decode_floor(tokens: &[u32]) -> Result<FloorIr, TokenizerError> {
     // Parse <BIM>
     cur.expect_special(SpecialToken::BimStart)?;
     cur.expect_special(SpecialToken::Lvl)?;
-    let level_height = cur.expect_tick()?;
+    let level_height = cur.expect_dim()?;
 
     let mut slabs = Vec::new();
     let mut walls: Vec<Wall> = Vec::new();
@@ -162,11 +160,11 @@ pub fn decode_floor(tokens: &[u32]) -> Result<FloorIr, TokenizerError> {
         match decode_token(tok_id) {
             Some(Token::Special(SpecialToken::BimEnd)) => break,
             Some(Token::Special(SpecialToken::SlabRect)) => {
-                let x1 = cur.expect_tick()?;
-                let y1 = cur.expect_tick()?;
-                let x2 = cur.expect_tick()?;
-                let y2 = cur.expect_tick()?;
-                let thickness = cur.expect_tick()?;
+                let x1 = cur.expect_x()?;
+                let y1 = cur.expect_y()?;
+                let x2 = cur.expect_x()?;
+                let y2 = cur.expect_y()?;
+                let thickness = cur.expect_dim()?;
                 slabs.push(Slab::Rect {
                     x1,
                     y1,
@@ -176,11 +174,11 @@ pub fn decode_floor(tokens: &[u32]) -> Result<FloorIr, TokenizerError> {
                 });
             }
             Some(Token::Special(SpecialToken::SlabPoly)) => {
-                let thickness = cur.expect_tick()?;
+                let thickness = cur.expect_dim()?;
                 let mut points = Vec::new();
                 while cur.peek() != Some(id_special(SpecialToken::PolyEnd)) {
-                    let x = cur.expect_tick()?;
-                    let y = cur.expect_tick()?;
+                    let x = cur.expect_x()?;
+                    let y = cur.expect_y()?;
                     points.push((x, y));
                 }
                 cur.expect_special(SpecialToken::PolyEnd)?;
@@ -197,11 +195,11 @@ pub fn decode_floor(tokens: &[u32]) -> Result<FloorIr, TokenizerError> {
                     SpecialToken::Str => WallRole::Str,
                     _ => unreachable!(),
                 };
-                let x1 = cur.expect_tick()?;
-                let y1 = cur.expect_tick()?;
-                let x2 = cur.expect_tick()?;
-                let y2 = cur.expect_tick()?;
-                let thickness = cur.expect_tick()?;
+                let x1 = cur.expect_x()?;
+                let y1 = cur.expect_y()?;
+                let x2 = cur.expect_x()?;
+                let y2 = cur.expect_y()?;
+                let thickness = cur.expect_dim()?;
                 walls.push(Wall {
                     role,
                     x1,
@@ -223,10 +221,10 @@ pub fn decode_floor(tokens: &[u32]) -> Result<FloorIr, TokenizerError> {
                     SpecialToken::Win => OpeningKind::Win,
                     _ => unreachable!(),
                 };
-                let dist = cur.expect_tick()?;
-                let width = cur.expect_tick()?;
-                let height = cur.expect_tick()?;
-                let sill = cur.expect_tick()?;
+                let dist = cur.expect_dim()?;
+                let width = cur.expect_dim()?;
+                let height = cur.expect_dim()?;
+                let sill = cur.expect_dim()?;
                 host.openings.push(Opening {
                     kind,
                     dist,
@@ -236,10 +234,10 @@ pub fn decode_floor(tokens: &[u32]) -> Result<FloorIr, TokenizerError> {
                 });
             }
             Some(Token::Special(SpecialToken::Column)) => {
-                let x = cur.expect_tick()?;
-                let y = cur.expect_tick()?;
-                let width = cur.expect_tick()?;
-                let depth = cur.expect_tick()?;
+                let x = cur.expect_x()?;
+                let y = cur.expect_y()?;
+                let width = cur.expect_dim()?;
+                let depth = cur.expect_dim()?;
                 columns.push(Column { x, y, width, depth });
             }
             _ => {
@@ -332,17 +330,47 @@ impl<'a> Cursor<'a> {
         })
     }
 
-    fn expect_tick(&mut self) -> Result<Tick, TokenizerError> {
+    fn expect_x(&mut self) -> Result<Tick, TokenizerError> {
         let (pos, id) = self
             .next_with_pos()
-            .ok_or(TokenizerError::UnexpectedEof("tick token"))?;
+            .ok_or(TokenizerError::UnexpectedEof("X token"))?;
         match decode_token(id) {
-            Some(Token::Tick(t)) => Ok(t),
+            Some(Token::X(t)) => Ok(t),
             _ => Err(TokenizerError::UnexpectedToken {
                 pos,
                 id,
                 name: token_name(id),
-                expected: "quantized tick token",
+                expected: "X coordinate token",
+            }),
+        }
+    }
+
+    fn expect_y(&mut self) -> Result<Tick, TokenizerError> {
+        let (pos, id) = self
+            .next_with_pos()
+            .ok_or(TokenizerError::UnexpectedEof("Y token"))?;
+        match decode_token(id) {
+            Some(Token::Y(t)) => Ok(t),
+            _ => Err(TokenizerError::UnexpectedToken {
+                pos,
+                id,
+                name: token_name(id),
+                expected: "Y coordinate token",
+            }),
+        }
+    }
+
+    fn expect_dim(&mut self) -> Result<Tick, TokenizerError> {
+        let (pos, id) = self
+            .next_with_pos()
+            .ok_or(TokenizerError::UnexpectedEof("DIM token"))?;
+        match decode_token(id) {
+            Some(Token::Dim(t)) => Ok(t),
+            _ => Err(TokenizerError::UnexpectedToken {
+                pos,
+                id,
+                name: token_name(id),
+                expected: "DIM measurement token",
             }),
         }
     }

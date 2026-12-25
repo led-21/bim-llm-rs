@@ -309,7 +309,7 @@ mod tests {
 
         let params = count_parameters(&varmap);
         println!("[bim-model] tiny profile parameters: {params}");
-        assert!(params > 1_500_000 && params < 3_000_000);
+        assert!(params > 2_000_000 && params < 3_500_000);
 
         let input = Tensor::from_slice(&[1u32, 3, 7, 100, 5, 14, 92, 6], (2, 4), &device)?;
         let logits = model.forward(&input)?;

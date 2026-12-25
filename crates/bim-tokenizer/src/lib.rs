@@ -1,7 +1,11 @@
-//! `bim-tokenizer` — Custom ~1,098-token vocabulary and grammar-constrained decoding masks.
+//! `bim-tokenizer` — Disjoint spatial vocabulary (`3,100` tokens) and grammar-constrained masks.
 //!
-//! Maps `BIM-IR v1` structural commands, tags, quantized `5 cm` ticks (`0.00..=50.00 m`),
-//! and `<SPEC>` integer counts (`0..=64`) into single integer token IDs.
+//! Token space layout (eliminates token aliasing between X, Y, and dimensions):
+//! - `0..=25`       : [`SpecialToken`] structural & control tokens
+//! - `32..=1032`    : `X(Tick)`    — X coordinates `0.00..=50.00 m` (5 cm grid)
+//! - `1033..=2033`  : `Y(Tick)`    — Y coordinates `0.00..=50.00 m` (5 cm grid)
+//! - `2034..=3034`  : `Dim(Tick)`  — thicknesses, heights, widths, offsets `0.00..=50.00 m`
+//! - `3035..=3099`  : `Count(u16)` — integer `<SPEC>` counts `0..=64`
 
 pub mod codec;
 pub mod grammar;
@@ -80,29 +84,37 @@ impl SpecialToken {
     }
 }
 
-/// First token ID reserved for quantized spatial ticks `Q_0000 ..= Q_1000`.
-pub const FIRST_TICK_TOKEN_ID: u32 = 32;
+const TICK_SPAN: u32 = (MAX_COORD_TICK as u32) + 1; // 1001
 
-/// Last token ID (inclusive) for quantized spatial ticks.
-pub const LAST_TICK_TOKEN_ID: u32 = FIRST_TICK_TOKEN_ID + (MAX_COORD_TICK as u32);
+/// Token ID range for X coordinates (`0.00..=50.00 m`).
+pub const FIRST_X_TOKEN_ID: u32 = 32;
+pub const LAST_X_TOKEN_ID: u32 = FIRST_X_TOKEN_ID + TICK_SPAN - 1;
 
-/// First token ID reserved for integer counts `N_00 ..= N_64`.
-pub const FIRST_COUNT_TOKEN_ID: u32 = LAST_TICK_TOKEN_ID + 1;
+/// Token ID range for Y coordinates (`0.00..=50.00 m`).
+pub const FIRST_Y_TOKEN_ID: u32 = LAST_X_TOKEN_ID + 1;
+pub const LAST_Y_TOKEN_ID: u32 = FIRST_Y_TOKEN_ID + TICK_SPAN - 1;
+
+/// Token ID range for non-positional dimensions (thickness, height, width, dist, sill).
+pub const FIRST_DIM_TOKEN_ID: u32 = LAST_Y_TOKEN_ID + 1;
+pub const LAST_DIM_TOKEN_ID: u32 = FIRST_DIM_TOKEN_ID + TICK_SPAN - 1;
 
 /// Maximum integer count supported in `<SPEC>` (`0..=64`).
 pub const MAX_SPEC_COUNT: u16 = 64;
 
-/// Last token ID (inclusive) for `<SPEC>` integer counts.
+/// Token ID range for integer `<SPEC>` counts (`0..=64`).
+pub const FIRST_COUNT_TOKEN_ID: u32 = LAST_DIM_TOKEN_ID + 1;
 pub const LAST_COUNT_TOKEN_ID: u32 = FIRST_COUNT_TOKEN_ID + (MAX_SPEC_COUNT as u32);
 
-/// Total vocabulary size (`1,098` tokens).
+/// Total disjoint vocabulary size (`3,100` tokens).
 pub const VOCAB_SIZE: usize = (LAST_COUNT_TOKEN_ID + 1) as usize;
 
 /// Decoded semantic meaning of a token ID.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Token {
     Special(SpecialToken),
-    Tick(Tick),
+    X(Tick),
+    Y(Tick),
+    Dim(Tick),
     Count(u16),
 }
 
@@ -121,31 +133,44 @@ pub enum TokenizerError {
     OrphanOpening { pos: usize },
 }
 
-/// Encodes a [`SpecialToken`] into its token ID.
 #[inline]
 pub fn id_special(tok: SpecialToken) -> u32 {
     tok.id()
 }
 
-/// Encodes a [`Tick`] (`0..=1000`) into its single token ID.
 #[inline]
-pub fn id_tick(tick: Tick) -> u32 {
-    FIRST_TICK_TOKEN_ID + tick.0.min(MAX_COORD_TICK) as u32
+pub fn id_x(tick: Tick) -> u32 {
+    FIRST_X_TOKEN_ID + tick.0.min(MAX_COORD_TICK) as u32
 }
 
-/// Encodes an integer `<SPEC>` count (`0..=64`) into its single token ID.
+#[inline]
+pub fn id_y(tick: Tick) -> u32 {
+    FIRST_Y_TOKEN_ID + tick.0.min(MAX_COORD_TICK) as u32
+}
+
+#[inline]
+pub fn id_dim(tick: Tick) -> u32 {
+    FIRST_DIM_TOKEN_ID + tick.0.min(MAX_COORD_TICK) as u32
+}
+
 #[inline]
 pub fn id_count(count: u16) -> u32 {
     FIRST_COUNT_TOKEN_ID + count.min(MAX_SPEC_COUNT) as u32
 }
 
-/// Decodes a token ID into its structured [`Token`] variant.
+/// Decodes a token ID into its typed [`Token`] variant.
 pub fn decode_token(id: u32) -> Option<Token> {
     if let Some(sp) = SpecialToken::from_id(id) {
         return Some(Token::Special(sp));
     }
-    if (FIRST_TICK_TOKEN_ID..=LAST_TICK_TOKEN_ID).contains(&id) {
-        return Some(Token::Tick(Tick((id - FIRST_TICK_TOKEN_ID) as u16)));
+    if (FIRST_X_TOKEN_ID..=LAST_X_TOKEN_ID).contains(&id) {
+        return Some(Token::X(Tick((id - FIRST_X_TOKEN_ID) as u16)));
+    }
+    if (FIRST_Y_TOKEN_ID..=LAST_Y_TOKEN_ID).contains(&id) {
+        return Some(Token::Y(Tick((id - FIRST_Y_TOKEN_ID) as u16)));
+    }
+    if (FIRST_DIM_TOKEN_ID..=LAST_DIM_TOKEN_ID).contains(&id) {
+        return Some(Token::Dim(Tick((id - FIRST_DIM_TOKEN_ID) as u16)));
     }
     if (FIRST_COUNT_TOKEN_ID..=LAST_COUNT_TOKEN_ID).contains(&id) {
         return Some(Token::Count((id - FIRST_COUNT_TOKEN_ID) as u16));
@@ -157,7 +182,9 @@ pub fn decode_token(id: u32) -> Option<Token> {
 pub fn token_name(id: u32) -> String {
     match decode_token(id) {
         Some(Token::Special(s)) => format!("{s:?}"),
-        Some(Token::Tick(t)) => format!("Q({t}m)"),
+        Some(Token::X(t)) => format!("X({t}m)"),
+        Some(Token::Y(t)) => format!("Y({t}m)"),
+        Some(Token::Dim(t)) => format!("DIM({t}m)"),
         Some(Token::Count(n)) => format!("N({n})"),
         None => format!("RESERVED({id})"),
     }
