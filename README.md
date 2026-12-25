@@ -112,20 +112,31 @@ bim-llm-rs/
 - [x] **Phase 2:** `bim-ir` — `.bim ↔ BIM-IR` roundtrip compiler, canonical deduplicator, geometric validator, and procedural synthetic floor generator (verified live in **DotNetBIM** with `0` preflight errors)
 - [x] **Phase 3:** `bim-tokenizer` — Custom `1,098`-token spatial vocabulary, lossless `FloorIr ↔ Vec<u32>` codec, and finite-state `GrammarMask` for constrained decoding
 - [x] **Phase 4:** `bim-model` — Llama-style Mini Transformer from scratch in Rust + Candle (CUDA), masked CE training loop, `.safetensors` checkpoints, and constrained generation CLI
-- [ ] **Phase 5:** Full-scale pretraining (30k synthetic floors) + real-world fine-tuning, benchmarks, and 3D/ABNT renders from **DotNetBIM**
+- [x] **Phase 5:** Full-scale pretraining (20k synthetic floors on RTX 4050) + Stage 2 real-world fine-tuning, constrained vs. unconstrained ablation benchmarks, and live **DotNetBIM** validation
 
 ---
 
-## Benchmarks *(Target / In Progress)*
+## Benchmarks *(Measured on NVIDIA RTX 4050 Laptop GPU, 6 GB VRAM)*
+
+### Synthetic Pretraining (`small` profile — `11.47M` parameters)
 
 | Metric | Value |
 | :--- | :--- |
-| Target Model Size | ~10M–15M parameters |
-| Context Length | 1,024 tokens (covers 84%+ of unique real floors) |
-| Vocabulary Size | ~1,050 tokens |
-| Training Hardware | NVIDIA RTX 4050 Laptop GPU (6 GB VRAM) |
-| Syntactic Validity (Constrained Decoding) | 100% (by construction) |
-| Geometric Validity Rate | *TBD after Phase 4* |
+| Model Parameters | **11,465,088** (`11.47M`, 6 layers, 6 heads, `d_model=384`, `d_ff=1024`) |
+| Context Length / Vocab | `1,024` tokens / `1,098` custom spatial tokens |
+| Synthetic Dataset Generation | **20,000** unique valid floors in **1.66 s** (~12,000 floors/s in Rust) |
+| Stage 1 Training Throughput | **10,897 tok/s** (4 epochs, 4,752 steps, `batch_size=16`, 29.0 min) |
+| Stage 1 Validation Loss | `8.0058` → **`0.6521`** (`train_loss = 0.4544`, zero NaNs, < 3 GB VRAM) |
+| Stage 2 Real Fine-Tuning (86 unique real floors, ×8 dihedral) | Real `val_loss`: `9.8713` → **`3.5521`** (~550× perplexity reduction) |
+
+### Ablation: Grammar-Constrained Decoding (`eval`, 25 unseen validation specs)
+
+| Mode | Compile Rate | Geometric Validity | Opening Validity | `WIDTH` MAE | `DEPTH` MAE | Exterior Closure |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Unconstrained sampling (`temp=0.2`) | `0.0%` | `0.0%` | `0.0%` | — | — | `0.0%` |
+| **With `GrammarMask` (`temp=0.2`)** | **`100.0%`** | **`100.0%`** | **`100.0%`** | **`0.00 m`** | **`0.64 m`** | **`12.0%`** |
+
+> Sample AI-generated output (verified with **0 errors** in DotNetBIM): [examples/ai_small_12x10.ir](./examples/ai_small_12x10.ir) and [examples/ai_small_12x10.bim](./examples/ai_small_12x10.bim).
 
 ---
 

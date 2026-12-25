@@ -1,0 +1,810 @@
+{
+  "activeLevelId": "lvl-0",
+  "elements": [
+    {
+      "$type": "slab",
+      "elevationOffsetMeters": -0.15,
+      "holes": [],
+      "id": "a1cd5a40",
+      "ifcGlobalId": "22dRbpARn1oQcdILMoDhe2",
+      "isStructural": true,
+      "levelId": "lvl-0",
+      "materialBindings": [],
+      "materialId": "mat-concrete",
+      "name": "Slab 1",
+      "parameters": {},
+      "profile": [
+        {
+          "length": 0.0,
+          "x": 0.0,
+          "y": 0.0
+        },
+        {
+          "length": 12.0,
+          "x": 12.0,
+          "y": 0.0
+        },
+        {
+          "length": 15.620499351813308,
+          "x": 12.0,
+          "y": 10.0
+        },
+        {
+          "length": 10.0,
+          "x": 0.0,
+          "y": 10.0
+        }
+      ],
+      "thicknessMeters": 0.15
+    },
+    {
+      "$type": "wall",
+      "baseOffsetMeters": 0.0,
+      "bulge": 0.0,
+      "end": {
+        "length": 5.5,
+        "x": 5.5,
+        "y": 0.0
+      },
+      "heightMeters": 3.0,
+      "id": "2ebf9908",
+      "ifcGlobalId": "0Xk3SqQqfCiOzKF2vPeAAa",
+      "isStructural": false,
+      "levelId": "lvl-0",
+      "locationLine": "centerline",
+      "materialBindings": [],
+      "materialId": "mat-masonry",
+      "name": "Exterior Wall 1",
+      "parameters": {},
+      "start": {
+        "length": 0.0,
+        "x": 0.0,
+        "y": 0.0
+      },
+      "thicknessMeters": 0.2
+    },
+    {
+      "$type": "opening",
+      "distanceAlongWallMeters": 1.75,
+      "flipFacing": false,
+      "flipHand": false,
+      "heightMeters": 1.2,
+      "id": "471eba0c",
+      "ifcGlobalId": "0kdP$wJWfE6gXSJ4bB0PdK",
+      "kind": "window",
+      "levelId": "lvl-0",
+      "materialBindings": [],
+      "materialId": "mat-glass",
+      "name": "Window 1-1",
+      "parameters": {},
+      "sillHeightMeters": 1.0,
+      "wallId": "2ebf9908",
+      "widthMeters": 2.0
+    },
+    {
+      "$type": "wall",
+      "baseOffsetMeters": 0.0,
+      "bulge": 0.0,
+      "end": {
+        "length": 5.0,
+        "x": 0.0,
+        "y": 5.0
+      },
+      "heightMeters": 3.0,
+      "id": "40cdc122",
+      "ifcGlobalId": "3fHdymPzLEnhP3WfVkhI6b",
+      "isStructural": false,
+      "levelId": "lvl-0",
+      "locationLine": "centerline",
+      "materialBindings": [],
+      "materialId": "mat-masonry",
+      "name": "Exterior Wall 2",
+      "parameters": {},
+      "start": {
+        "length": 0.0,
+        "x": 0.0,
+        "y": 0.0
+      },
+      "thicknessMeters": 0.2
+    },
+    {
+      "$type": "opening",
+      "distanceAlongWallMeters": 1.9,
+      "flipFacing": false,
+      "flipHand": false,
+      "heightMeters": 1.2,
+      "id": "035f4652",
+      "ifcGlobalId": "3Tf6tpPiH16eWB$526V4TE",
+      "kind": "window",
+      "levelId": "lvl-0",
+      "materialBindings": [],
+      "materialId": "mat-glass",
+      "name": "Window 2-1",
+      "parameters": {},
+      "sillHeightMeters": 1.0,
+      "wallId": "40cdc122",
+      "widthMeters": 1.2
+    },
+    {
+      "$type": "wall",
+      "baseOffsetMeters": 0.0,
+      "bulge": 0.0,
+      "end": {
+        "length": 12.0,
+        "x": 12.0,
+        "y": 0.0
+      },
+      "heightMeters": 3.0,
+      "id": "ecb3b349",
+      "ifcGlobalId": "3QzZ4aiqbDSvrJqteFyb8Q",
+      "isStructural": false,
+      "levelId": "lvl-0",
+      "locationLine": "centerline",
+      "materialBindings": [],
+      "materialId": "mat-masonry",
+      "name": "Exterior Wall 3",
+      "parameters": {},
+      "start": {
+        "length": 5.5,
+        "x": 5.5,
+        "y": 0.0
+      },
+      "thicknessMeters": 0.2
+    },
+    {
+      "$type": "opening",
+      "distanceAlongWallMeters": 0.9,
+      "flipFacing": false,
+      "flipHand": false,
+      "heightMeters": 1.2,
+      "id": "a62f9c6f",
+      "ifcGlobalId": "2PmikT5LrASemzouC4zFHW",
+      "kind": "window",
+      "levelId": "lvl-0",
+      "materialBindings": [],
+      "materialId": "mat-glass",
+      "name": "Window 3-1",
+      "parameters": {},
+      "sillHeightMeters": 1.0,
+      "wallId": "ecb3b349",
+      "widthMeters": 1.2
+    },
+    {
+      "$type": "wall",
+      "baseOffsetMeters": 0.0,
+      "bulge": 0.0,
+      "end": {
+        "length": 13.200378782444085,
+        "x": 12.0,
+        "y": 5.5
+      },
+      "heightMeters": 3.0,
+      "id": "87349476",
+      "ifcGlobalId": "1CYL3GHt9BmBYC$CqsZeVC",
+      "isStructural": false,
+      "levelId": "lvl-0",
+      "locationLine": "centerline",
+      "materialBindings": [],
+      "materialId": "mat-masonry",
+      "name": "Exterior Wall 4",
+      "parameters": {},
+      "start": {
+        "length": 12.0,
+        "x": 12.0,
+        "y": 0.0
+      },
+      "thicknessMeters": 0.2
+    },
+    {
+      "$type": "opening",
+      "distanceAlongWallMeters": 1.75,
+      "flipFacing": false,
+      "flipHand": false,
+      "heightMeters": 1.2,
+      "id": "43e6e70d",
+      "ifcGlobalId": "0S2cSYsHL45xiDhCfvfyXc",
+      "kind": "window",
+      "levelId": "lvl-0",
+      "materialBindings": [],
+      "materialId": "mat-glass",
+      "name": "Window 4-1",
+      "parameters": {},
+      "sillHeightMeters": 1.0,
+      "wallId": "87349476",
+      "widthMeters": 2.0
+    },
+    {
+      "$type": "wall",
+      "baseOffsetMeters": 0.0,
+      "bulge": 0.0,
+      "end": {
+        "length": 10.0,
+        "x": 0.0,
+        "y": 10.0
+      },
+      "heightMeters": 3.0,
+      "id": "8372920e",
+      "ifcGlobalId": "3h8lqeHqH6iuck$4dmYaXj",
+      "isStructural": false,
+      "levelId": "lvl-0",
+      "locationLine": "centerline",
+      "materialBindings": [],
+      "materialId": "mat-masonry",
+      "name": "Exterior Wall 5",
+      "parameters": {},
+      "start": {
+        "length": 5.5,
+        "x": 0.0,
+        "y": 5.5
+      },
+      "thicknessMeters": 0.2
+    },
+    {
+      "$type": "wall",
+      "baseOffsetMeters": 0.0,
+      "bulge": 0.0,
+      "end": {
+        "length": 13.098186897429736,
+        "x": 12.0,
+        "y": 5.25
+      },
+      "heightMeters": 3.0,
+      "id": "8a312007",
+      "ifcGlobalId": "09ZLQWJ7j5xP__ZyzDZZYE",
+      "isStructural": false,
+      "levelId": "lvl-0",
+      "locationLine": "centerline",
+      "materialBindings": [],
+      "materialId": "mat-masonry",
+      "name": "Exterior Wall 6",
+      "parameters": {},
+      "start": {
+        "length": 13.200378782444085,
+        "x": 12.0,
+        "y": 5.5
+      },
+      "thicknessMeters": 0.2
+    },
+    {
+      "$type": "wall",
+      "baseOffsetMeters": 0.0,
+      "bulge": 0.0,
+      "end": {
+        "length": 13.200378782444085,
+        "x": 12.0,
+        "y": 5.5
+      },
+      "heightMeters": 3.0,
+      "id": "5032ed70",
+      "ifcGlobalId": "0ohB7UcpT0aeJvstwpQT4Q",
+      "isStructural": false,
+      "levelId": "lvl-0",
+      "locationLine": "centerline",
+      "materialBindings": [],
+      "materialId": "mat-masonry",
+      "name": "Exterior Wall 7",
+      "parameters": {},
+      "start": {
+        "length": 5.5,
+        "x": 0.0,
+        "y": 5.5
+      },
+      "thicknessMeters": 0.15
+    },
+    {
+      "$type": "opening",
+      "distanceAlongWallMeters": 1.75,
+      "flipFacing": false,
+      "flipHand": false,
+      "heightMeters": 1.2,
+      "id": "550771de",
+      "ifcGlobalId": "0bYNrvR3XFfQ5JZJp4v1La",
+      "kind": "window",
+      "levelId": "lvl-0",
+      "materialBindings": [],
+      "materialId": "mat-glass",
+      "name": "Window 7-1",
+      "parameters": {},
+      "sillHeightMeters": 1.0,
+      "wallId": "5032ed70",
+      "widthMeters": 2.0
+    },
+    {
+      "$type": "wall",
+      "baseOffsetMeters": 0.0,
+      "bulge": 0.0,
+      "end": {
+        "length": 11.412712210513327,
+        "x": 5.5,
+        "y": 10.0
+      },
+      "heightMeters": 3.0,
+      "id": "0f02b7c5",
+      "ifcGlobalId": "0DhnSxn0XE4RQApUsydTCx",
+      "isStructural": false,
+      "levelId": "lvl-0",
+      "locationLine": "centerline",
+      "materialBindings": [],
+      "materialId": "mat-masonry",
+      "name": "Exterior Wall 8",
+      "parameters": {},
+      "start": {
+        "length": 10.0,
+        "x": 0.0,
+        "y": 10.0
+      },
+      "thicknessMeters": 0.2
+    },
+    {
+      "$type": "opening",
+      "distanceAlongWallMeters": 1.75,
+      "flipFacing": false,
+      "flipHand": false,
+      "heightMeters": 1.2,
+      "id": "2406eacc",
+      "ifcGlobalId": "1JP_83qMj0aOyxbbK4SQh_",
+      "kind": "window",
+      "levelId": "lvl-0",
+      "materialBindings": [],
+      "materialId": "mat-glass",
+      "name": "Window 8-1",
+      "parameters": {},
+      "sillHeightMeters": 1.0,
+      "wallId": "0f02b7c5",
+      "widthMeters": 2.0
+    },
+    {
+      "$type": "wall",
+      "baseOffsetMeters": 0.0,
+      "bulge": 0.0,
+      "end": {
+        "length": 15.620499351813308,
+        "x": 12.0,
+        "y": 10.0
+      },
+      "heightMeters": 3.0,
+      "id": "2ab0e8b6",
+      "ifcGlobalId": "0grQgiArDEdw4IPKgdpHA1",
+      "isStructural": false,
+      "levelId": "lvl-0",
+      "locationLine": "centerline",
+      "materialBindings": [],
+      "materialId": "mat-masonry",
+      "name": "Exterior Wall 9",
+      "parameters": {},
+      "start": {
+        "length": 11.412712210513327,
+        "x": 5.5,
+        "y": 10.0
+      },
+      "thicknessMeters": 0.2
+    },
+    {
+      "$type": "opening",
+      "distanceAlongWallMeters": 2.25,
+      "flipFacing": false,
+      "flipHand": false,
+      "heightMeters": 2.1,
+      "id": "786254c8",
+      "ifcGlobalId": "3tjoFgUP93J8IaK2CrGnP0",
+      "kind": "door",
+      "levelId": "lvl-0",
+      "materialBindings": [],
+      "materialId": "mat-wood",
+      "name": "Door 9-1",
+      "parameters": {},
+      "sillHeightMeters": 0.0,
+      "wallId": "2ab0e8b6",
+      "widthMeters": 1.0
+    },
+    {
+      "$type": "wall",
+      "baseOffsetMeters": 0.0,
+      "bulge": 0.0,
+      "end": {
+        "length": 7.7781745930520225,
+        "x": 5.5,
+        "y": 5.5
+      },
+      "heightMeters": 3.0,
+      "id": "b397ad82",
+      "ifcGlobalId": "1WlR6JlOHAVgJnWg0RDOfz",
+      "isStructural": false,
+      "levelId": "lvl-0",
+      "locationLine": "centerline",
+      "materialBindings": [],
+      "materialId": "mat-masonry",
+      "name": "Interior Wall 10",
+      "parameters": {},
+      "start": {
+        "length": 5.502045074333725,
+        "x": 5.5,
+        "y": 0.15
+      },
+      "thicknessMeters": 0.15
+    },
+    {
+      "$type": "wall",
+      "baseOffsetMeters": 0.0,
+      "bulge": 0.0,
+      "end": {
+        "length": 5.502045074333725,
+        "x": 5.5,
+        "y": 0.15
+      },
+      "heightMeters": 3.0,
+      "id": "ac7c3cc1",
+      "ifcGlobalId": "1uF_1k3I11UesTHKRy2FAS",
+      "isStructural": false,
+      "levelId": "lvl-0",
+      "locationLine": "centerline",
+      "materialBindings": [],
+      "materialId": "mat-masonry",
+      "name": "Interior Wall 11",
+      "parameters": {},
+      "start": {
+        "length": 7.7781745930520225,
+        "x": 5.5,
+        "y": 5.5
+      },
+      "thicknessMeters": 0.2
+    },
+    {
+      "$type": "opening",
+      "distanceAlongWallMeters": 2.25,
+      "flipFacing": false,
+      "flipHand": false,
+      "heightMeters": 2.1,
+      "id": "48c64e2b",
+      "ifcGlobalId": "3BXifqAb915RQ8UIXQLVs8",
+      "kind": "door",
+      "levelId": "lvl-0",
+      "materialBindings": [],
+      "materialId": "mat-wood",
+      "name": "Door 11-1",
+      "parameters": {},
+      "sillHeightMeters": 0.0,
+      "wallId": "ac7c3cc1",
+      "widthMeters": 0.8
+    },
+    {
+      "$type": "wall",
+      "baseOffsetMeters": 0.0,
+      "bulge": 0.0,
+      "end": {
+        "length": 5.502045074333725,
+        "x": 5.5,
+        "y": 0.15
+      },
+      "heightMeters": 3.0,
+      "id": "2f72ce06",
+      "ifcGlobalId": "1aayKaH2r2nxaMwJPuo4UN",
+      "isStructural": false,
+      "levelId": "lvl-0",
+      "locationLine": "centerline",
+      "materialBindings": [],
+      "materialId": "mat-masonry",
+      "name": "Interior Wall 12",
+      "parameters": {},
+      "start": {
+        "length": 7.7781745930520225,
+        "x": 5.5,
+        "y": 5.5
+      },
+      "thicknessMeters": 0.8
+    },
+    {
+      "$type": "wall",
+      "baseOffsetMeters": 0.0,
+      "bulge": 0.0,
+      "end": {
+        "length": 5.502045074333725,
+        "x": 5.5,
+        "y": 0.15
+      },
+      "heightMeters": 3.0,
+      "id": "b2722aef",
+      "ifcGlobalId": "2H$URvjlf1KfDZdDCQYQ$r",
+      "isStructural": false,
+      "levelId": "lvl-0",
+      "locationLine": "centerline",
+      "materialBindings": [],
+      "materialId": "mat-masonry",
+      "name": "Interior Wall 13",
+      "parameters": {},
+      "start": {
+        "length": 7.7781745930520225,
+        "x": 5.5,
+        "y": 5.5
+      },
+      "thicknessMeters": 0.25
+    },
+    {
+      "$type": "column",
+      "analyticalOffsetMeters": {
+        "length": 0.0,
+        "x": 0.0,
+        "y": 0.0
+      },
+      "baseOffsetMeters": 0.0,
+      "center": {
+        "length": 0.0,
+        "x": 0.0,
+        "y": 0.0
+      },
+      "depthMeters": 0.3,
+      "heightMeters": 3.0,
+      "id": "704a8fa0",
+      "ifcGlobalId": "09uuegZdz4e8Bfb5aCK98v",
+      "levelId": "lvl-0",
+      "materialBindings": [],
+      "materialId": "mat-concrete",
+      "name": "Column 1",
+      "parameters": {},
+      "rotationDegrees": 0.0,
+      "sectionId": null,
+      "structuralSystem": "reinforcedConcrete",
+      "widthMeters": 0.3
+    },
+    {
+      "$type": "column",
+      "analyticalOffsetMeters": {
+        "length": 0.0,
+        "x": 0.0,
+        "y": 0.0
+      },
+      "baseOffsetMeters": 0.0,
+      "center": {
+        "length": 5.5,
+        "x": 5.5,
+        "y": 0.0
+      },
+      "depthMeters": 0.3,
+      "heightMeters": 3.0,
+      "id": "a5927d1d",
+      "ifcGlobalId": "0lWMdWZRf5Xg8ZDGQqND3i",
+      "levelId": "lvl-0",
+      "materialBindings": [],
+      "materialId": "mat-concrete",
+      "name": "Column 2",
+      "parameters": {},
+      "rotationDegrees": 0.0,
+      "sectionId": null,
+      "structuralSystem": "reinforcedConcrete",
+      "widthMeters": 0.3
+    },
+    {
+      "$type": "column",
+      "analyticalOffsetMeters": {
+        "length": 0.0,
+        "x": 0.0,
+        "y": 0.0
+      },
+      "baseOffsetMeters": 0.0,
+      "center": {
+        "length": 12.0,
+        "x": 12.0,
+        "y": 0.0
+      },
+      "depthMeters": 0.3,
+      "heightMeters": 3.0,
+      "id": "b310dee7",
+      "ifcGlobalId": "0KVdpXdK96yufWfwEoMi3D",
+      "levelId": "lvl-0",
+      "materialBindings": [],
+      "materialId": "mat-concrete",
+      "name": "Column 3",
+      "parameters": {},
+      "rotationDegrees": 0.0,
+      "sectionId": null,
+      "structuralSystem": "reinforcedConcrete",
+      "widthMeters": 0.3
+    },
+    {
+      "$type": "column",
+      "analyticalOffsetMeters": {
+        "length": 0.0,
+        "x": 0.0,
+        "y": 0.0
+      },
+      "baseOffsetMeters": 0.0,
+      "center": {
+        "length": 12.0,
+        "x": 12.0,
+        "y": 0.0
+      },
+      "depthMeters": 0.3,
+      "heightMeters": 3.0,
+      "id": "4d12b31e",
+      "ifcGlobalId": "2cWuhKmKXDL9ylu0CcsmFX",
+      "levelId": "lvl-0",
+      "materialBindings": [],
+      "materialId": "mat-concrete",
+      "name": "Column 4",
+      "parameters": {},
+      "rotationDegrees": 0.0,
+      "sectionId": null,
+      "structuralSystem": "reinforcedConcrete",
+      "widthMeters": 0.3
+    },
+    {
+      "$type": "column",
+      "analyticalOffsetMeters": {
+        "length": 0.0,
+        "x": 0.0,
+        "y": 0.0
+      },
+      "baseOffsetMeters": 0.0,
+      "center": {
+        "length": 5.508175741568165,
+        "x": 5.5,
+        "y": 0.3
+      },
+      "depthMeters": 0.3,
+      "heightMeters": 3.0,
+      "id": "b89e27da",
+      "ifcGlobalId": "3_oglfCvT43O3xFzfsrkVT",
+      "levelId": "lvl-0",
+      "materialBindings": [],
+      "materialId": "mat-concrete",
+      "name": "Column 5",
+      "parameters": {},
+      "rotationDegrees": 0.0,
+      "sectionId": null,
+      "structuralSystem": "reinforcedConcrete",
+      "widthMeters": 0.3
+    },
+    {
+      "$type": "column",
+      "analyticalOffsetMeters": {
+        "length": 0.0,
+        "x": 0.0,
+        "y": 0.0
+      },
+      "baseOffsetMeters": 0.0,
+      "center": {
+        "length": 10.0,
+        "x": 0.0,
+        "y": 10.0
+      },
+      "depthMeters": 0.3,
+      "heightMeters": 3.0,
+      "id": "c32b768d",
+      "ifcGlobalId": "0L_kwBeTv4kPPhZKT0WBSD",
+      "levelId": "lvl-0",
+      "materialBindings": [],
+      "materialId": "mat-concrete",
+      "name": "Column 6",
+      "parameters": {},
+      "rotationDegrees": 0.0,
+      "sectionId": null,
+      "structuralSystem": "reinforcedConcrete",
+      "widthMeters": 0.3
+    },
+    {
+      "$type": "column",
+      "analyticalOffsetMeters": {
+        "length": 0.0,
+        "x": 0.0,
+        "y": 0.0
+      },
+      "baseOffsetMeters": 0.0,
+      "center": {
+        "length": 11.412712210513327,
+        "x": 5.5,
+        "y": 10.0
+      },
+      "depthMeters": 0.3,
+      "heightMeters": 3.0,
+      "id": "4c229ab5",
+      "ifcGlobalId": "1rNF9wLyfANRi7Ct7EAekJ",
+      "levelId": "lvl-0",
+      "materialBindings": [],
+      "materialId": "mat-concrete",
+      "name": "Column 7",
+      "parameters": {},
+      "rotationDegrees": 0.0,
+      "sectionId": null,
+      "structuralSystem": "reinforcedConcrete",
+      "widthMeters": 0.3
+    },
+    {
+      "$type": "column",
+      "analyticalOffsetMeters": {
+        "length": 0.0,
+        "x": 0.0,
+        "y": 0.0
+      },
+      "baseOffsetMeters": 0.0,
+      "center": {
+        "length": 11.412712210513327,
+        "x": 5.5,
+        "y": 10.0
+      },
+      "depthMeters": 0.3,
+      "heightMeters": 3.0,
+      "id": "b6c9ad0e",
+      "ifcGlobalId": "0BCxMzgOjDs8R5$TOR2j_g",
+      "levelId": "lvl-0",
+      "materialBindings": [],
+      "materialId": "mat-concrete",
+      "name": "Column 8",
+      "parameters": {},
+      "rotationDegrees": 0.0,
+      "sectionId": null,
+      "structuralSystem": "reinforcedConcrete",
+      "widthMeters": 0.3
+    }
+  ],
+  "ifcBuildingGlobalId": "2xCoC9n_T0L9Q13FWPFTAd",
+  "ifcProjectGlobalId": "1eZxWi2bH2DBAkg1LBWk2B",
+  "ifcRelationshipGuids": {},
+  "ifcSiteGlobalId": "2OP4M1dH15lftUO9Oq3SPr",
+  "levels": [
+    {
+      "defaultHeightMeters": 3.0,
+      "elevationMeters": 0.0,
+      "id": "lvl-0",
+      "ifcGlobalId": "323zJ27Jj19Q7YV34tyFYT",
+      "name": "01 - Ground Floor"
+    }
+  ],
+  "materials": [
+    {
+      "category": "Alvenaria",
+      "colorHex": "#E2E8F0",
+      "id": "mat-masonry",
+      "metallic": 0.0,
+      "name": "Plastered Masonry",
+      "opacity": 1.0,
+      "patternScale": 1.0,
+      "proceduralPattern": "Plaster",
+      "roughness": 0.85,
+      "structural": null
+    },
+    {
+      "category": "Estrutura",
+      "colorHex": "#94A3B8",
+      "id": "mat-concrete",
+      "metallic": 0.0,
+      "name": "Reinforced Concrete",
+      "opacity": 1.0,
+      "patternScale": 1.0,
+      "proceduralPattern": "Concrete",
+      "roughness": 0.75,
+      "structural": {
+        "characteristicCompressiveStrengthMPa": 25,
+        "densityKgPerM3": 2500,
+        "family": "concrete",
+        "poissonsRatio": 0.2,
+        "youngsModulusMPa": 28000
+      }
+    },
+    {
+      "category": "Esquadria",
+      "colorHex": "#B45309",
+      "id": "mat-wood",
+      "metallic": 0.0,
+      "name": "Hardwood Door",
+      "opacity": 1.0,
+      "patternScale": 1.0,
+      "proceduralPattern": "Wood",
+      "roughness": 0.55,
+      "structural": null
+    },
+    {
+      "category": "Vidro",
+      "colorHex": "#38BDF8",
+      "id": "mat-glass",
+      "metallic": 0.05,
+      "name": "Tempered Glass",
+      "opacity": 0.38,
+      "patternScale": 1.0,
+      "proceduralPattern": "Glass",
+      "roughness": 0.08,
+      "structural": null
+    }
+  ],
+  "projectName": "bim-llm-rs AI Generated Floor",
+  "schemaVersion": 1
+}
