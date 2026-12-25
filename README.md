@@ -111,8 +111,8 @@ bim-llm-rs/
 - [x] **Phase 1:** Rust Cargo workspace scaffold and documentation
 - [x] **Phase 2:** `bim-ir` — `.bim ↔ BIM-IR` roundtrip compiler, canonical deduplicator, geometric validator, and procedural synthetic floor generator (verified live in **DotNetBIM** with `0` preflight errors)
 - [x] **Phase 3:** `bim-tokenizer` — Custom `1,098`-token spatial vocabulary, lossless `FloorIr ↔ Vec<u32>` codec, and finite-state `GrammarMask` for constrained decoding
-- [ ] **Phase 4:** `bim-model` — Transformer implementation in Rust + Candle (CUDA), pretraining & fine-tuning loop
-- [ ] **Phase 5:** Benchmarks, 3D renders from **DotNetBIM**, and sample `.bim` outputs
+- [x] **Phase 4:** `bim-model` — Llama-style Mini Transformer from scratch in Rust + Candle (CUDA), masked CE training loop, `.safetensors` checkpoints, and constrained generation CLI
+- [ ] **Phase 5:** Full-scale pretraining (30k synthetic floors) + real-world fine-tuning, benchmarks, and 3D/ABNT renders from **DotNetBIM**
 
 ---
 
