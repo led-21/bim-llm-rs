@@ -143,6 +143,7 @@ name = "bim-tokenizer"
 version = "0.1.0"
 dependencies = [
  "bim-ir",
+ "rand 0.8.8",
  "thiserror 2.0.24",
 ]
 

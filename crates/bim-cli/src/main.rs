@@ -18,6 +18,8 @@ use bim_ir::canonical::{dihedral_hash, dihedral_variants};
 use bim_ir::dsl::{format_ir, parse_ir};
 use bim_ir::synth::generate_synthetic_floor;
 use bim_ir::validator::validate;
+use bim_tokenizer::codec::encode_floor;
+use bim_tokenizer::grammar::GrammarMask;
 
 #[derive(Debug, Serialize, Deserialize)]
 struct DatasetRecord {
@@ -352,6 +354,7 @@ fn cmd_stats(data: &PathBuf) -> Result<()> {
         let mut tokens = Vec::new();
         let mut valid_count = 0usize;
         let mut closed_count = 0usize;
+        let mut grammar_ok_count = 0usize;
         let mut total = 0usize;
 
         for line in reader.lines() {
@@ -362,13 +365,23 @@ fn cmd_stats(data: &PathBuf) -> Result<()> {
             let rec: DatasetRecord = serde_json::from_str(&line)?;
             let floor = parse_ir(&rec.ir)?;
             let report = validate(&floor);
+            let encoded = encode_floor(&floor);
+            let mut mask = GrammarMask::new(&floor.spec);
+            let grammar_ok = encoded.tokens[encoded.prompt_len..]
+                .iter()
+                .all(|&tok| mask.advance(tok).is_ok())
+                && mask.is_done();
+
             total += 1;
-            tokens.push(rec.tokens_est);
+            tokens.push(encoded.tokens.len());
             if report.is_valid {
                 valid_count += 1;
             }
             if report.metrics.exterior_closed {
                 closed_count += 1;
+            }
+            if grammar_ok {
+                grammar_ok_count += 1;
             }
         }
 
@@ -383,9 +396,10 @@ fn cmd_stats(data: &PathBuf) -> Result<()> {
         let min = tokens[0];
 
         println!(
-            "[stats] {split}: {total} records | tokens min={min} med={med} p90={p90} max={max} | valid={:.1}% | closed_ext={:.1}%",
+            "[stats] {split}: {total} records | exact tokens min={min} med={med} p90={p90} max={max} | valid={:.1}% | closed_ext={:.1}% | grammar_ok={:.1}%",
             100.0 * valid_count as f64 / total as f64,
-            100.0 * closed_count as f64 / total as f64
+            100.0 * closed_count as f64 / total as f64,
+            100.0 * grammar_ok_count as f64 / total as f64
         );
     }
     Ok(())
