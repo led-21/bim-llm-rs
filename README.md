@@ -109,7 +109,7 @@ bim-llm-rs/
 
 - [x] **Phase 0:** Real `.bim` dataset audit, deduplication analysis, and `BIM-IR v1` specification
 - [x] **Phase 1:** Rust Cargo workspace scaffold and documentation
-- [ ] **Phase 2:** `bim-ir` — `.bim ↔ BIM-IR` roundtrip compiler, canonical deduplicator, geometric validator, and procedural synthetic floor generator
+- [x] **Phase 2:** `bim-ir` — `.bim ↔ BIM-IR` roundtrip compiler, canonical deduplicator, geometric validator, and procedural synthetic floor generator (verified live in **DotNetBIM** with `0` preflight errors)
 - [ ] **Phase 3:** `bim-tokenizer` — Custom spatial tokenizer and grammar-constrained logit mask
 - [ ] **Phase 4:** `bim-model` — Transformer implementation in Rust + Candle (CUDA), pretraining & fine-tuning loop
 - [ ] **Phase 5:** Benchmarks, 3D renders from **DotNetBIM**, and sample `.bim` outputs

@@ -3,6 +3,7 @@ name = "bim-ir"
 version.workspace = true
 edition.workspace = true
 authors.workspace = true
+license-file.workspace = true
 description = "BIM-IR v1 representation, .bim compiler, canonical deduplicator, validator, and synthetic floor generator"
 
 [dependencies]

@@ -3,6 +3,7 @@ name = "bim-cli"
 version.workspace = true
 edition.workspace = true
 authors.workspace = true
+license-file.workspace = true
 description = "CLI for bim-llm-rs dataset synthesis, extraction, training, evaluation, and .bim generation"
 
 [features]
@@ -15,3 +16,7 @@ bim-ir = { path = "../bim-ir" }
 bim-model = { path = "../bim-model" }
 bim-tokenizer = { path = "../bim-tokenizer" }
 clap.workspace = true
+rand.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+walkdir.workspace = true

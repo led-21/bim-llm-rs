@@ -7,6 +7,14 @@
 //! - Generate procedural synthetic training floors
 //! - Validate geometric consistency (closure, bounds, non-overlap, spec fidelity)
 
+pub mod bim_codec;
+pub mod canonical;
+pub mod dsl;
+pub mod synth;
+pub mod validator;
+
+use std::fmt;
+
 use serde::{Deserialize, Serialize};
 
 /// Spatial grid step in meters (`5 cm`).
@@ -29,6 +37,12 @@ impl Tick {
     /// Converts ticks back to meters.
     pub fn to_meters(self) -> f64 {
         self.0 as f64 * GRID_STEP_METERS
+    }
+}
+
+impl fmt::Display for Tick {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{:.2}", self.to_meters())
     }
 }
 
@@ -81,6 +95,15 @@ pub struct Wall {
     pub openings: Vec<Opening>,
 }
 
+impl Wall {
+    /// Euclidean length of the wall centerline in meters.
+    pub fn length_meters(&self) -> f64 {
+        let dx = self.x2.to_meters() - self.x1.to_meters();
+        let dy = self.y2.to_meters() - self.y1.to_meters();
+        (dx * dx + dy * dy).sqrt()
+    }
+}
+
 /// Floor slab (rectangular or simplified polygon).
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum Slab {
@@ -114,4 +137,27 @@ pub struct FloorIr {
     pub slabs: Vec<Slab>,
     pub walls: Vec<Wall>,
     pub columns: Vec<Column>,
+}
+
+impl FloorIr {
+    /// Approximate token count under the `BIM-IR v1` single-coordinate vocabulary.
+    pub fn estimated_tokens(&self) -> usize {
+        let spec_tokens = 16; // <SPEC> + 7 (key, value) + </SPEC>
+        let header_tokens = 4; // <BIM> LVL <h> ... </BIM>
+        let slab_tokens: usize = self
+            .slabs
+            .iter()
+            .map(|s| match s {
+                Slab::Rect { .. } => 6,
+                Slab::Poly { points, .. } => 3 + points.len() * 2,
+            })
+            .sum();
+        let wall_tokens: usize = self
+            .walls
+            .iter()
+            .map(|w| 7 + w.openings.len() * 6)
+            .sum();
+        let col_tokens = self.columns.len() * 5;
+        spec_tokens + header_tokens + slab_tokens + wall_tokens + col_tokens
+    }
 }

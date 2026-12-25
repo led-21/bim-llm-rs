@@ -3,6 +3,7 @@ name = "bim-model"
 version.workspace = true
 edition.workspace = true
 authors.workspace = true
+license-file.workspace = true
 description = "Decoder-only Mini Transformer (RoPE, RMSNorm, SwiGLU) built in Rust + Candle (CPU/CUDA)"
 
 [features]

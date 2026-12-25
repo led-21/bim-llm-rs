@@ -3,6 +3,7 @@ name = "bim-tokenizer"
 version.workspace = true
 edition.workspace = true
 authors.workspace = true
+license-file.workspace = true
 description = "Custom spatial vocabulary (~1,050 tokens) and grammar-constrained logit mask for BIM-IR v1"
 
 [dependencies]
