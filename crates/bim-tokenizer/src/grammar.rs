@@ -66,6 +66,9 @@ pub struct GrammarMask {
     level_height: u16,
     walls_emitted: usize,
     last_wall_len_ticks: Option<u16>,
+    /// Minimum allowed `dist` (in 5 cm ticks) for the next opening on the current wall,
+    /// guaranteeing non-overlapping openings (prevents DotNetBIM `GEO004` errors).
+    min_next_opening_dist: u16,
 }
 
 impl GrammarMask {
@@ -78,6 +81,7 @@ impl GrammarMask {
             level_height: spec.height.0.clamp(40, 120),
             walls_emitted: 0,
             last_wall_len_ticks: None,
+            min_next_opening_dist: 0,
         }
     }
 
@@ -112,7 +116,10 @@ impl GrammarMask {
                 allow_sp(&mut mask, SpecialToken::SlabPoly);
                 allow_sp(&mut mask, SpecialToken::Wall);
                 allow_sp(&mut mask, SpecialToken::Column);
-                if self.last_wall_len_ticks.is_some_and(|len| len >= 2) {
+                if self
+                    .last_wall_len_ticks
+                    .is_some_and(|len| len >= self.min_next_opening_dist.saturating_add(2))
+                {
                     allow_sp(&mut mask, SpecialToken::Opening);
                 }
                 if self.walls_emitted >= 1 {
@@ -159,7 +166,7 @@ impl GrammarMask {
             }
             DecodeState::OpeningDist => {
                 let len = self.last_wall_len_ticks.unwrap_or(2);
-                allow_ticks(&mut mask, 0, len.saturating_sub(1));
+                allow_ticks(&mut mask, self.min_next_opening_dist, len.saturating_sub(1));
             }
             DecodeState::OpeningWidth { dist } => {
                 let len = self.last_wall_len_ticks.unwrap_or(2);
@@ -279,6 +286,7 @@ impl GrammarMask {
                 let len_ticks = dx.hypot(dy).floor() as u16;
                 self.walls_emitted += 1;
                 self.last_wall_len_ticks = Some(len_ticks);
+                self.min_next_opening_dist = 0;
                 DecodeState::WallThickness
             }
             (DecodeState::WallThickness, Token::Tick(_)) => DecodeState::ExpectCommand,
@@ -288,7 +296,11 @@ impl GrammarMask {
             (DecodeState::OpeningDist, Token::Tick(dist)) => {
                 DecodeState::OpeningWidth { dist: dist.0 }
             }
-            (DecodeState::OpeningWidth { .. }, Token::Tick(_)) => DecodeState::OpeningHeight,
+            (DecodeState::OpeningWidth { dist }, Token::Tick(width)) => {
+                // Enforce >= 5 cm clearance before any subsequent opening on the same wall
+                self.min_next_opening_dist = dist.saturating_add(width.0).saturating_add(1);
+                DecodeState::OpeningHeight
+            }
             (DecodeState::OpeningHeight, Token::Tick(height)) => DecodeState::OpeningSill {
                 height: height.0,
             },
